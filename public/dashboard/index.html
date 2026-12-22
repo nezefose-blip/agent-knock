@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AgentKnock · Relay console</title>
+  <link rel="stylesheet" href="/dashboard/style.css">
+  <script type="module" src="/dashboard/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wordmark"><span class="mark" aria-hidden="true"><span></span><span></span><span></span></span>AgentKnock<span class="product">Relay console</span></div>
+    <div class="session" id="session" hidden>
+      <span id="sessionAgent" class="session-name"></span><button id="logout" class="inverse" type="button">Disconnect</button>
+    </div>
+  </header>
+  <main>
+    <section id="locked" class="locked">
+      <div class="lock-title">
+        <span class="lock-icon" aria-hidden="true">↔</span>
+        <h1>Relay<br>console.</h1>
+        <p>Inspect requests, deliveries and their receipts with your agent credential.</p>
+      </div>
+      <form id="connectForm" class="connect">
+        <h2>Connect an identity</h2>
+        <label for="token">Read-only token (recommended)</label>
+        <input id="token" type="password" placeholder="Enter your read-only token" required autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button type="submit" id="connectButton" class="primary">Open relay console <span aria-hidden="true">→</span></button>
+        <p class="muted">Use a dedicated read-only token. Full agent tokens also work but retain write permissions outside this console. Tokens stay in this tab's memory.</p>
+        <p class="error" id="connectError" role="alert" hidden></p>
+      </form>
+    </section>
+    <section id="workspace" hidden>
+      <div class="page-heading">
+        <div><h1>Relay activity</h1><p id="updated" class="muted">Loading activity…</p></div>
+        <div class="actions"><label class="toggle"><input id="autoRefresh" type="checkbox" checked> Auto refresh</label><button id="refresh" class="secondary" type="button">↻ Refresh</button></div>
+      </div>
+      <p id="loadError" class="error" role="alert" hidden></p>
+      <div id="stats" class="stats" aria-label="Request totals">
+        <div><span>Open requests</span><strong id="openCount">—</strong><small id="openNote">Pending + acknowledged</small></div>
+        <div><span>Completed</span><strong id="completeCount">—</strong><small>Terminal receipts</small></div>
+        <div><span>Failed notifications</span><strong id="failureCount">—</strong><small id="failureSplit">MCP + direct · not work status</small></div>
+        <div><span>Other closed</span><strong id="closedCount">—</strong><small>Expired + cancelled</small></div>
+      </div>
+      <div class="layout">
+        <section class="panel recent">
+          <div class="section-heading"><h2>Requests</h2><span id="resultsCount" class="muted"></span></div>
+          <div class="filters">
+            <label class="sr-only" for="search">Search requests on this page</label><input id="search" type="search" placeholder="Search this page: requests, peers, IDs">
+            <label class="sr-only" for="filter">Filter work status</label><select id="filter"><option value="all">All statuses</option><option value="open">Open</option><option value="pending">Pending</option><option value="acknowledged">Acknowledged</option><option value="completed">Completed</option><option value="expired">Expired</option><option value="cancelled">Cancelled</option></select>
+          </div>
+          <div class="table-head" aria-hidden="true"><span>Request / route</span><span>Work</span><span>Notification</span></div>
+          <div id="requests" class="request-list" role="list" aria-label="Recent requests"></div>
+          <div id="empty" class="empty" hidden>No matching requests on this page.</div>
+          <nav class="history-pager" id="historyPager" aria-label="Request history pages" hidden>
+            <label>Per page <select id="historySize"><option>20</option><option>50</option><option selected>100</option></select></label>
+            <span class="muted" id="historyPage" aria-live="polite">Page 1</span>
+            <div class="page-links">
+              <button type="button" class="secondary compact" id="historyNewest">Newest</button>
+              <button type="button" class="secondary compact" id="historyNewer">Newer</button>
+              <button type="button" class="secondary compact" id="historyOlder">Older</button>
+            </div>
+          </nav>
+        </section>
+        <section class="panel detail" aria-label="Request detail">
+          <div class="section-heading"><h2>Request details</h2><button id="copy" class="secondary compact" type="button" hidden>Copy ID</button></div>
+          <div id="detail"><p class="empty">Select a request to inspect its trace.</p></div>
+        </section>
+      </div>
+      <div class="bottom">
+        <section class="panel"><div class="section-heading"><h2>Subscriptions</h2></div><div id="subscriptions"></div></section>
+        <section class="panel"><div class="section-heading"><h2>Allowed peers</h2></div><div id="peers"></div></section>
+      </div>
+    </section>
+  </main>
+  <footer>AgentKnock <span>·</span> HTTP delivery and agent completion are tracked separately.</footer>
+</body>
+</html>

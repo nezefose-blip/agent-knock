@@ -1,0 +1,10 @@
+.git
+config.json
+data
+.env*
+*.sqlite*
+*.log
+node_modules
+
+.cloudflare
+.dev.vars*

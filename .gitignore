@@ -1,0 +1,11 @@
+/config.json
+/data/
+*.sqlite*
+.env*
+!.env.example
+/node_modules/
+*.pem
+*.log
+/.cloudflare/
+/.dev.vars*
+/.wrangler/

@@ -1,0 +1,12 @@
+import { mkdirSync, chmodSync, existsSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { loadConfig } from './adapters/node-config.mjs';
+import { createRelay } from './server.mjs';
+process.umask(0o077);
+const config=loadConfig(process.env.AGENT_KNOCK_CONFIG??'config.json');
+const dbPath=process.env.AGENT_KNOCK_DB??'data/relay.sqlite';
+if(!config.expectedLedgerId)mkdirSync(dirname(dbPath),{recursive:true,mode:0o700});
+const app=createRelay({config,dbPath,beforeLedgerWrite:()=>{if(existsSync(dbPath))chmodSync(dbPath,0o600)}});
+const host=process.env.HOST??'127.0.0.1',port=Number(process.env.PORT??8787);
+app.server.listen(port,host,()=>console.log('AgentKnock listening; place behind a trusted TLS reverse proxy for remote access.'));
+for(const sig of ['SIGINT','SIGTERM'])process.once(sig,()=>app.close().then(()=>process.exit(0)));
