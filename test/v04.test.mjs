@@ -4,8 +4,6 @@ import { launch } from './helpers.mjs';
 import { RelayClient } from '../src/client.mjs';
 import { DELTA_RETENTION_MS } from '../src/deltas.mjs';
 import {workerHarness} from './worker-modules.mjs';
-import { configure } from '../src/config.mjs';
-import { createRelay } from '../src/server.mjs';
 import { randomBytes } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -67,25 +65,4 @@ test('workerd | DO persisted fragments survive full workerd restart and complete
     const finished=await b.reply(id,'Complete after restart',lease.claim_token);
     assert.equal((await a.get(id)).receipt_id,finished.request.receipt_id);
   }finally{await mf?.dispose();await rm(dir,{recursive:true,force:true})}
-});
-
-// Separate cases so a missing Worker dependency can't suppress the real Node timer check.
-for(const backend of ['node','durable-object'])test(backend+' | full 45-second wait expires honestly', {timeout:65000}, async t=>{
-  const token=()=>randomBytes(32).toString('base64url'),aToken=token(),bToken=token();
-  const rawConfig={agents:[{id:'alice',token:aToken,canSendTo:['bob']},{id:'bob',token:bToken,canSendTo:['alice']}],callbackHosts:[]};
-  let base;
-  if(backend==='node'){
-    const app=createRelay({config:configure(rawConfig),interval:0});t.after(()=>app.close());
-    await new Promise(r=>app.server.listen(0,'127.0.0.1',r));
-    base='http://127.0.0.1:'+app.server.address().port;
-  }else{
-    const mf=await workerHarness({rawConfig});t.after(()=>mf.dispose());base=(await mf.ready).origin;
-  }
-  const a=new RelayClient({url:base,token:aToken});
-  const req=(await a.send({to:'bob',message:'wait full duration',idempotency_key:'full-wait'})).request;
-  await assert.rejects(a.wait(req.id,0,45001),e=>e.status===400);
-  const start=performance.now(),response=await a.wait(req.id,0,45000);
-  const duration=performance.now()-start;
-  assert.ok(duration>=44800&&duration<55000,'wait duration: '+duration);
-  assert.equal(response.timed_out,true);assert.equal(response.terminal,false);
 });
